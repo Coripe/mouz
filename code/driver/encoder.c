@@ -20,32 +20,40 @@ void encoder_init()
 void encoder_cal_cnt()
 {
 
-    int raw_l,raw_r;
-    static int last_raw_l = 0;
-    static int last_raw_r = 0;
-    raw_l = (int)encoder_get_count(ENCODER_1);
-    raw_r = (int)encoder_get_count(ENCODER_2);
+    int16 raw_l,raw_r;
+    int16 delta_l,delta_r;
+    static int16 last_raw_l = 0;
+    static int16 last_raw_r = 0;
+    static int total_l = 0;
+    static int total_r = 0;
 
-    if(abs(raw_l - last_raw_l) >= encoder_max_diffrent)
+    raw_l = encoder_get_count(ENCODER_1);
+    raw_r = encoder_get_count(ENCODER_2);
+
+    // The GPT12 counter is a free running 16 bit up/down counter, it wraps around on its own.
+    // encoder_get_count() already truncates the value to 16 bit, so the difference has to be
+    // cast back to 16 bit as well. Without that cast every wrap shows up as a 65536 jump.
+    delta_l = (int16)(raw_l - last_raw_l);
+    delta_r = (int16)(raw_r - last_raw_r);
+
+    // The baseline is refreshed unconditionally. If it was only updated on an accepted sample,
+    // a single spike larger than the threshold would freeze the encoder forever.
+    last_raw_l = raw_l;
+    last_raw_r = raw_r;
+
+    // Only the plausible movement is accumulated, a spike is treated as noise and dropped.
+    if(abs(delta_l) < encoder_max_diffrent)
     {
-        raw_l = last_raw_l;
-    }
-    else
-    {
-        last_raw_l = raw_l;
+        total_l += delta_l;
     }
 
-    if(abs(raw_r - last_raw_r) >= encoder_max_diffrent)
+    if(abs(delta_r) < encoder_max_diffrent)
     {
-        raw_r = last_raw_r;
-    }
-    else
-    {
-        last_raw_r = raw_r;
+        total_r += delta_r;
     }
 
-    encoder_data.encoder_l = raw_l;
-    encoder_data.encoder_r = raw_r;
+    encoder_data.encoder_l = total_l;
+    encoder_data.encoder_r = total_r;
 }
 
 int encoder_get_data(encoder_dir dir)

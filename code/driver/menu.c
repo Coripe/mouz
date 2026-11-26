@@ -54,11 +54,20 @@ void Page1()
 void Page2()
 {
     menu_head("WATCH");
+    ips114_show_string(0, Pointer_Point[0][1], "ACCX");
+    ips114_show_int(48, Pointer_Point[0][1], (int16)imu660ra_acc_x,5);
+    ips114_show_string(0, Pointer_Point[1][1], "ACCY");
+    ips114_show_int(48, Pointer_Point[1][1], (int16)imu660ra_acc_y,5);
+    ips114_show_string(0, Pointer_Point[2][1], "ACCZ");
+    ips114_show_int(48, Pointer_Point[2][1], (int16)imu660ra_acc_z,5);
+    ips114_show_string(0, Pointer_Point[3][1], "State");
+    ips114_show_int(48, Pointer_Point[3][1], imu660ra_init(),5);
+
+
 }
 
 void menu_init()
 {
-    key_init(5);
     ips114_set_font(IPS114_8X16_FONT);
     ips114_set_color(RGB565_WHITE, RGB565_BLACK);
     ips114_clear();
@@ -66,7 +75,7 @@ void menu_init()
 
 void menu_key_state()
 {
-    key_scanner();
+    // 按键扫描已经在 PIT 中断里执行，这里只读取状态
 
     if(PAGE_COUNT[PAGE] > 0)
     {
@@ -132,7 +141,6 @@ void menu_key_state()
         key_clear_state(KEY_4);
     }
 
-    system_delay_ms(5);
 }
 
 void menu_update()

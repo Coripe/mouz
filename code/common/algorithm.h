@@ -1,16 +1,15 @@
 #ifndef __ALGORITHM_H_
 #define __ALGORITHM_H_
 
-//算法汇总
+//算法相关
 
-typedef enum{
-    alg_int,
-    alg_float,
+//一阶低通滤波
+void lpf_float(float *state, float in, float alpha);
+void lpf_int(int *state, int in, float alpha);
 
-}alg_type;
-
-void lpf_general(void *state, const void *in, float alpha, alg_type type);
-void limit_general(void *in, void *min, void *max, alg_type type);
+//数值限幅
+void limit_float(float *val, float min, float max);
+void limit_int(int *val, int min, int max);
 
 
 #endif

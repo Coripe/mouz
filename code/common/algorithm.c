@@ -2,53 +2,48 @@
 #include"zf_common_headfile.h"
 
 /*
- * state是上一次滤波的结果 in是输入的数据
+ * 一阶低通滤波（浮点版）
+ * state  滤波状态，滤波结果写回该指针
+ * in     本次输入值
+ * alpha  滤波系数，内部限制在 0~1，越大越跟随输入
  */
-void lpf_general(void *state, const void *in, float alpha, alg_type type)
+void lpf_float(float *state, float in, float alpha)
 {
-    float *s = (float *)state;
-
     if(alpha < 0.0f)      alpha = 0.0f;
     else if(alpha > 1.0f) alpha = 1.0f;
 
-    if(type == alg_float)
-    {
-        *s = alpha * (*(const float *)in) + (1.0f - alpha) * (*s);
-    }
-    else if(type == alg_int)
-    {
-        *s = alpha * (float)(*(const int *)in) + (1.0f - alpha) * (*s);
-    }
-    else
-    {
-        zf_assert(FALSE);
-    }
+    *state = alpha * in + (1.0f - alpha) * (*state);
 }
 
 /*
- *
+ * 一阶低通滤波（整型版）
  */
-
-void limit_general(void *val, void *min, void *max, alg_type type)
+void lpf_int(int *state, int in, float alpha)
 {
-    if(type == alg_float)
-    {
-        float *v = (float *)val;
-        float mi = *(float *)min;
-        float ma = *(float *)max;
-        if(*v > ma)
-            *v = ma;
-        else if(*v < mi)
-            *v = mi;
-    }
-    else if(type == alg_int)
-    {
-        int *v = (int *)val;
-        int mi = *(int *)min;
-        int ma = *(int *)max;
-        if(*v > ma)
-            *v = ma;
-        else if(*v < mi)
-            *v = mi;
-    }
+    if(alpha < 0.0f)      alpha = 0.0f;
+    else if(alpha > 1.0f) alpha = 1.0f;
+
+    *state = (int)(alpha * (float)in + (1.0f - alpha) * (float)(*state));
+}
+
+/*
+ * 数值限幅（浮点版）
+ */
+void limit_float(float *val, float min, float max)
+{
+    if(*val > max)
+        *val = max;
+    else if(*val < min)
+        *val = min;
+}
+
+/*
+ * 数值限幅（整型版）
+ */
+void limit_int(int *val, int min, int max)
+{
+    if(*val > max)
+        *val = max;
+    else if(*val < min)
+        *val = min;
 }

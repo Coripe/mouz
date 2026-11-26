@@ -47,17 +47,32 @@ int core0_main(void)
     debug_init();                   // 初始化默认调试串口
     // 此处编写用户代码 例如外设初始化代码等
 
-    key_init(10);
+    key_init(5);                                      // 按键扫描周期，必须与 PIT 周期一致
+    pit_ms_init(CCU60_CH0, 5);                        // 5ms 周期中断，用于扫描按键
     ips114_init();
+    menu_init();
+    imu660ra_init();
     // 此处编写用户代码 例如外设初始化代码等
     cpu_wait_event_ready();         // 等待所有核心初始化完毕
     while (TRUE)
     {
-        // 此处编写需要循环执行的代码
-        menu_update();
-
-
-        // 此处编写需要循环执行的代码
+        imu660ra_get_acc();
+        imu660ra_get_gyro();
+//        menu_update();
+//        if(key_get_state(KEY_1) == KEY_SHORT_PRESS)
+//        {
+//            servo_set_duty(2000);
+//        }
+//        if(key_get_state(KEY_2) == KEY_SHORT_PRESS)
+//        {
+//            servo_set_duty(1000);
+//        }
+//        if(key_get_state(KEY_3) == KEY_SHORT_PRESS)
+//        {
+//            servo_set_duty(1550);
+//        }
+        system_delay_ms(5);
+        printf("ACCX:%d",imu660ra_acc_x);
     }
 }
 
